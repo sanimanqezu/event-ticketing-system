@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 /**
  * Two jobs:
  *
- * 1. Keep-alive — while a tab is open, ping the backend health endpoint so the
+ * 1. Keep-alive - while a tab is open, ping the backend health endpoint so the
  *    free-tier Render service doesn't cold-start. Separate frontends can't talk
  *    to each other, so they take turns off the wall clock:
  *      floor(epochMinutes) % TOTAL === INDEX
@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
  *    no duplicates, while a lone tab still pings every TOTAL minutes. Keep
  *    TOTAL <= 14 so one tab never crosses the 15-min idle window.
  *
- * 2. Waking-up state — on load, probe health. If the backend isn't confirmed up
+ * 2. Waking-up state - on load, probe health. If the backend isn't confirmed up
  *    quickly (a cold start or a post-deploy restart returns 503), show a small
  *    overlay and poll until it's back, then disappear. A warm backend (the
  *    normal case) resolves in well under the grace delay, so nothing flashes.
@@ -118,7 +118,7 @@ export default function KeepAlive({ endpoint }: { endpoint?: string }) {
         <div style={TITLE}>Waking up the server</div>
         <div style={SUBTITLE}>
           The free-tier backend was asleep. This can take up to a minute on the
-          first visit — it&rsquo;ll load automatically.
+          first visit - it&rsquo;ll load automatically.
         </div>
       </div>
       <style>{"@keyframes kaSpin{to{transform:rotate(360deg)}}"}</style>
