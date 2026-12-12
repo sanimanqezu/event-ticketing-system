@@ -9,11 +9,13 @@ import com.sanele.events.entity.EventStatus;
 import com.sanele.events.exception.EventCancelledException;
 import com.sanele.events.exception.EventNotFoundException;
 import com.sanele.events.exception.InsufficientSeatsException;
+import com.sanele.events.security.JwtService;
 import com.sanele.events.service.EventService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -35,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(EventController.class)
+@AutoConfigureMockMvc(addFilters = false) // security rules are exercised separately; this slice tests controller behaviour
 @DisplayName("EventController Slice Tests")
 class EventControllerTest {
 
@@ -46,6 +49,11 @@ class EventControllerTest {
 
     @MockitoBean
     private EventService eventService;
+
+    // Required because @WebMvcTest instantiates the JwtAuthenticationFilter bean (a servlet Filter),
+    // which depends on JwtService. The filter itself is disabled via addFilters = false.
+    @MockitoBean
+    private JwtService jwtService;
 
     private EventResponse sampleResponse;
     private EventRequest sampleRequest;

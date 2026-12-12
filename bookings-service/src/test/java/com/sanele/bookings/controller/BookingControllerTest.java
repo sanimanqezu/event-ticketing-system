@@ -8,13 +8,16 @@ import com.sanele.bookings.entity.BookingStatus;
 import com.sanele.bookings.exception.BookingAlreadyCancelledException;
 import com.sanele.bookings.exception.BookingNotFoundException;
 import com.sanele.bookings.exception.EventServiceException;
+import com.sanele.bookings.security.JwtService;
 import com.sanele.bookings.service.BookingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,6 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BookingController.class)
+@AutoConfigureMockMvc(addFilters = false) // URL rules are exercised separately; this slice tests controller + ownership logic
+@WithMockUser(username = "sanele@example.com") // authenticated customer whose email owns the sample booking
 @DisplayName("BookingController Slice Tests")
 class BookingControllerTest {
 
@@ -45,6 +50,11 @@ class BookingControllerTest {
 
     @MockitoBean
     private EventsServiceClient eventsServiceClient;
+
+    // Required because @WebMvcTest instantiates the JwtAuthenticationFilter bean (a servlet Filter),
+    // which depends on JwtService. The filter itself is disabled via addFilters = false.
+    @MockitoBean
+    private JwtService jwtService;
 
     private BookingRequest sampleRequest;
     private BookingResponse sampleResponse;
@@ -146,6 +156,8 @@ class BookingControllerTest {
         BookingResponse cancelled = new BookingResponse(
                 10L, 1L, "Sanele Dube", "sanele@example.com", 2, BigDecimal.ZERO,
                 BookingStatus.CANCELLED, LocalDateTime.now(), LocalDateTime.now());
+        // The controller loads the booking first to verify ownership before cancelling.
+        when(bookingService.getBookingById(10L)).thenReturn(sampleResponse);
         when(bookingService.cancelBooking(10L)).thenReturn(cancelled);
 
         mockMvc.perform(post("/api/bookings/10/cancel"))
@@ -159,6 +171,7 @@ class BookingControllerTest {
     @Test
     @DisplayName("POST /api/bookings/{id}/cancel — should return 409 when already cancelled")
     void cancelBooking_shouldReturn409_whenAlreadyCancelled() throws Exception {
+        when(bookingService.getBookingById(10L)).thenReturn(sampleResponse);
         when(bookingService.cancelBooking(10L))
                 .thenThrow(new BookingAlreadyCancelledException(10L));
 

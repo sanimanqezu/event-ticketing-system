@@ -163,7 +163,7 @@ mvn spring-boot:run
 
 ### Running with Docker Compose
 
-The repo-root `docker-compose.yml` builds and runs the two services only; it attaches them to the shared external network `portfolio-net` and expects the centralized Postgres to be reachable at host `postgres`. Start that network and database first (from the portfolio root), then:
+The repo-root `docker-compose.yml` builds and runs the two services only; it attaches them to the shared external network `sanele-git-project-net` and expects the centralized Postgres to be reachable at host `postgres`. Start that network and database first (from the portfolio root), then:
 
 ```bash
 docker compose up --build

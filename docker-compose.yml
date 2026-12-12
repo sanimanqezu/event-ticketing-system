@@ -24,7 +24,7 @@ services:
       retries: 5
       start_period: 30s
     networks:
-    - portfolio-net
+    - sanele-git-project-net
   bookings-service:
     build:
       context: ./bookings-service
@@ -45,7 +45,7 @@ services:
       events-service:
         condition: service_healthy
     networks:
-    - portfolio-net
+    - sanele-git-project-net
 networks:
-  portfolio-net:
+  sanele-git-project-net:
     external: true

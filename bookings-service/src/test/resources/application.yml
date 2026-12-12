@@ -22,6 +22,12 @@ spring:
   flyway:
     enabled: false
 
+app:
+  security:
+    jwt:
+      secret: test-jwt-secret-that-is-at-least-32-bytes-long-0123456789
+      expiration-minutes: 120
+
 events:
   service:
     url: http://localhost:8081
